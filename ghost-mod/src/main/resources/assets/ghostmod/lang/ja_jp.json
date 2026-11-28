@@ -26,7 +26,7 @@
   "error.ghostmod.url.portInUrl": "ポート番号は URL に含めず、「ポート」欄に入力してください",
   "error.ghostmod.url.invalidHost": "有効なホスト名または URL を入力してください",
   "toast.ghostmod.connected.title": "Ghost Mod",
-  "toast.ghostmod.connected.description": "サーバーに接続しました (%s)",
+  "toast.ghostmod.connected.description": "サーバーに接続しました",
   "toast.ghostmod.connectFailed.title": "Ghost Mod - 接続失敗",
   "toast.ghostmod.disconnected.title": "Ghost Mod",
   "toast.ghostmod.disconnected.description": "サーバーから切断されました",

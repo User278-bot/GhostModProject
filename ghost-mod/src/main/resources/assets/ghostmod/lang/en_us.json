@@ -26,7 +26,7 @@
   "error.ghostmod.url.portInUrl": "Enter the port number in the Port field below, not in the URL",
   "error.ghostmod.url.invalidHost": "Please enter a valid host or URL",
   "toast.ghostmod.connected.title": "Ghost Mod",
-  "toast.ghostmod.connected.description": "Connected to server (%s)",
+  "toast.ghostmod.connected.description": "Connected to server",
   "toast.ghostmod.connectFailed.title": "Ghost Mod - Connection Failed",
   "toast.ghostmod.disconnected.title": "Ghost Mod",
   "toast.ghostmod.disconnected.description": "Disconnected from server",

@@ -64,7 +64,7 @@ public class ClientEventHandler {
                                 LogUtils.getLogger().error("Failed to connect to GhostServer asynchronously", error);
                                 ToastNotifications.showConnectionFailureToast(FailureReason.CONNECTION_ERROR);
                             } else if (result != null && result.connected()) {
-                                ToastNotifications.showConnectionSuccessToast(serverUri);
+                                ToastNotifications.showConnectionSuccessToast();
                             } else {
                                 FailureReason reason = result != null
                                         ? result.failureReason()

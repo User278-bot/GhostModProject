@@ -228,7 +228,7 @@ public final class GhostConfigScreen {
                             LogUtils.getLogger().error("Connection error after saving config:", error);
                             ToastNotifications.showConnectionFailureToast(FailureReason.CONNECTION_ERROR);
                         } else if (result != null && result.connected()) {
-                            ToastNotifications.showConnectionSuccessToast(targetUri);
+                            ToastNotifications.showConnectionSuccessToast();
                         } else {
                             FailureReason reason = result != null
                                     ? result.failureReason()
@@ -288,7 +288,7 @@ public final class GhostConfigScreen {
                             ToastNotifications.showConnectionFailureToast(FailureReason.CONNECTION_ERROR);
                         } else if (result != null && result.connected()) {
                             this.lastFailureReason = null;
-                            ToastNotifications.showConnectionSuccessToast(uri);
+                            ToastNotifications.showConnectionSuccessToast();
                             LogUtils.getLogger().info("Successfully connected to server: {}", uri);
                         } else {
                             FailureReason reason = result != null

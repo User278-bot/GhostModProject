@@ -6,8 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.toasts.SystemToast;
 import net.minecraft.network.chat.Component;
 
-import java.net.URI;
-
 /**
  * 接続完了・接続失敗・予期せぬ切断をユーザーへ通知するトースト表示ユーティリティ。
  */
@@ -17,14 +15,10 @@ public final class ToastNotifications {
 
     /**
      * 接続成功を通知するトーストを表示します。
-     *
-     * @param connectedUri 接続に成功したサーバー URI
      */
-    public static void showConnectionSuccessToast(URI connectedUri) {
+    public static void showConnectionSuccessToast() {
         Component title = Component.translatable("toast.ghostmod.connected.title");
-        Component description = Component.translatable(
-                "toast.ghostmod.connected.description",
-                connectedUri.toString());
+        Component description = Component.translatable("toast.ghostmod.connected.description");
         showToast(title, description);
     }
 
