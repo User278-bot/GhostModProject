@@ -26,8 +26,8 @@ jobs:
       - name: setup jdk
         uses: actions/setup-java@v6
         with:
-          java-version: '21'
-          distribution: 'microsoft'
+          java-version: '25'
+          distribution: 'temurin'
           cache: 'gradle'
       - name: make gradle wrapper executable
         run: chmod +x ./gradlew

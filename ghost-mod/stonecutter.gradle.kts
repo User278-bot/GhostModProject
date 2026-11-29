@@ -11,12 +11,12 @@ stonecutter tasks {
     order("publishCurseforge")
 }
 
-// See https://stonecutter.kikugie.dev/wiki/config/params
+// See https://stonecutter.kikugie.dev/wiki/v2/reference/gradle-api/project-controller
 stonecutter parameters {
     swaps["mod_version"] = "\"${property("mod.version")}\";"
     swaps["minecraft"] = "\"${node.metadata.version}\";"
     constants["release"] = property("mod.id") != "template"
-    dependencies["fapi"] = project.property("deps.fabric_api") as String
+    targets["fapi"] = project.property("deps.fabric_api") as String
 
     replacements {
         string(current.parsed >= "1.21.11") {

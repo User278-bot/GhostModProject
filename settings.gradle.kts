@@ -10,7 +10,7 @@ pluginManagement {
 }
 
 plugins {
-    id("dev.kikugie.stonecutter") version "0.9.8"
+    id("dev.kikugie.stonecutter") version "0.10"
     id("dev.kikugie.loom-back-compat") version "0.4"
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
@@ -28,7 +28,7 @@ dependencyResolutionManagement {
 
 stonecutter {
     create("ghost-mod") {
-        // See https://stonecutter.kikugie.dev/wiki/start/#choosing-minecraft-versions
+        // See https://stonecutter.kikugie.dev/wiki/v2/
         versions("1.19.2", "1.20.1", "1.20.6", "1.21.4", "1.21.11")
         version("26.1.x", "26.1.2")
         version("26.2.x", "26.2")
