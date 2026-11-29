@@ -43,12 +43,15 @@ public class GhostPlayerEntity extends RemotePlayer {
     private static final int INTERPOLATION_STEPS = 4;
     // テレポート等の急激な移動時に速度推定をリセットする距離の二乗閾値（10ブロック）
     private static final double MAX_VELOCITY_DISTANCE_SQR = 100.0;
+    // バニラ準拠の死亡アニメーション完了 tick（90 度横倒し完了）
+    private static final int MAX_DEATH_TIME = 20;
 
     // 不要な補間リセット・装備再生成を防ぐため、最後に適用した状態を保持する
     private PlayerData lastAppliedData;
     private Vec3Dto lastSyncedPos;
     private Vec2Dto lastSyncedRot;
     private EquipmentDto lastSyncedEquipment;
+    private boolean ghostDying = false;
 
     public GhostPlayerEntity(final ClientLevel world,
                              final GameProfile profile,
@@ -59,6 +62,8 @@ public class GhostPlayerEntity extends RemotePlayer {
         super(world, profile, null);
         //?}
         this.ghostUuid = data.uuid();
+        // ブロック設置の阻害（EntityGetter#isUnobstructed）を防ぐ
+        this.blocksBuilding = false;
 
         //? if >=26.3 {
         /*// 26.3 以降は createInterpolationHandler() で LinearInterpolationHandler(INTERPOLATION_STEPS) を生成済み
@@ -68,16 +73,10 @@ public class GhostPlayerEntity extends RemotePlayer {
         *///?}
 
         // 初期座標・回転と前 tick 状態を確定させ、スポーン直後の飛び・回転を防ぐ
-        this.setPos(data.pos().x(), data.pos().y(), data.pos().z());
-        this.setRot(data.rot().y(), data.rot().x());
-        this.setYHeadRot(data.rot().y());
-        this.yBodyRot = data.rot().y();
-        this.yBodyRotO = this.yBodyRot;
-        this.yHeadRotO = this.yHeadRot;
-        this.setOldPosAndRot();
+        snapToImmediately(data.pos(), data.rot());
 
         // 状態同期
-        syncState(data);
+        syncState(data, true);
         this.lastAppliedData = data;
         this.lastSyncedPos = data.pos();
         this.lastSyncedRot = data.rot();
@@ -96,57 +95,73 @@ public class GhostPlayerEntity extends RemotePlayer {
 
         Vec3Dto newPos = data.pos();
         Vec2Dto newRot = data.rot();
+        boolean respawning = this.ghostDying && !Pose.DYING.name().equals(data.pose());
         boolean posChanged = !Objects.equals(this.lastSyncedPos, newPos);
         boolean rotChanged = !Objects.equals(this.lastSyncedRot, newRot);
         boolean headYawChanged = this.lastSyncedRot == null
                 || Float.compare(this.lastSyncedRot.y(), newRot.y()) != 0;
 
-        if (posChanged || rotChanged) {
-            // Minecraftの滑らかな移動メソッドを呼び出す
-            //? if >=1.21.11 {
-            /*Vec3 pos = McDtoConverter.toMc(newPos);
-            this.moveOrInterpolateTo(pos, newRot.y(), newRot.x());
-            *///?} elif >=1.20.6 {
-            /*this.lerpTo(
-                    newPos.x(),
-                    newPos.y(),
-                    newPos.z(),
-                    newRot.y(), // YawはY軸周りの回転
-                    newRot.x(), // PitchはX軸周りの回転
-                    INTERPOLATION_STEPS
-            );
-            *///?} else {
-            this.lerpTo(
-                    newPos.x(),
-                    newPos.y(),
-                    newPos.z(),
-                    newRot.y(), // YawはY軸周りの回転
-                    newRot.x(), // PitchはX軸周りの回転
-                    INTERPOLATION_STEPS,
-                    false);
-            //?}
+        if (respawning) {
+            // 死亡地点からリスポーン地点へ空中滑走しないよう、補間を打ち切って即座に移動させる
+            snapToImmediately(newPos, newRot);
+        } else {
+            if (posChanged || rotChanged) {
+                // Minecraftの滑らかな移動メソッドを呼び出す
+                //? if >=1.21.11 {
+                /*Vec3 pos = McDtoConverter.toMc(newPos);
+                this.moveOrInterpolateTo(pos, newRot.y(), newRot.x());
+                *///?} elif >=1.20.6 {
+                /*this.lerpTo(
+                        newPos.x(),
+                        newPos.y(),
+                        newPos.z(),
+                        newRot.y(), // YawはY軸周りの回転
+                        newRot.x(), // PitchはX軸周りの回転
+                        INTERPOLATION_STEPS
+                );
+                *///?} else {
+                this.lerpTo(
+                        newPos.x(),
+                        newPos.y(),
+                        newPos.z(),
+                        newRot.y(), // YawはY軸周りの回転
+                        newRot.x(), // PitchはX軸周りの回転
+                        INTERPOLATION_STEPS,
+                        false);
+                //?}
+            }
+
+            if (headYawChanged) {
+                this.lerpHeadTo(newRot.y(), INTERPOLATION_STEPS);
+            }
         }
 
-        if (headYawChanged) {
-            this.lerpHeadTo(newRot.y(), INTERPOLATION_STEPS);
-        }
-
-        syncState(data);
+        syncState(data, false);
 
         this.lastAppliedData = data;
         this.lastSyncedPos = newPos;
         this.lastSyncedRot = newRot;
     }
 
-    private void syncState(PlayerData data) {
+    private void snapToImmediately(Vec3Dto pos, Vec2Dto rot) {
+        //? if >=1.21.11 {
+        /*this.getInterpolation().cancel();
+        *///?} else {
+        this.lerpSteps = 0;
+        this.lerpHeadSteps = 0;
+        //?}
+        this.setPos(pos.x(), pos.y(), pos.z());
+        this.setRot(rot.y(), rot.x());
+        this.setYHeadRot(rot.y());
+        this.yBodyRot = rot.y();
+        this.yBodyRotO = this.yBodyRot;
+        this.yHeadRotO = this.yHeadRot;
+        this.setOldPosAndRot();
+        this.setDeltaMovement(0.0, 0.0, 0.0);
+    }
+
+    private void syncState(PlayerData data, boolean initialSpawn) {
         this.setMainArm(McDtoConverter.toHumanoidArm(data.mainArm()));
-        if (data.swingTime() == 1) {
-            //? if >=26.3 {
-            /*this.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
-            *///?} else {
-            this.swing(InteractionHand.MAIN_HAND);
-            //?}
-        }
 
         if (data.pose() != null) {
             try {
@@ -154,10 +169,20 @@ public class GhostPlayerEntity extends RemotePlayer {
                 this.setPose(newPose);
                 // スニーク時のネームタグ挙動（壁越し非表示・半透明化・表示距離32ブロック制限）をバニラに合わせる
                 this.setShiftKeyDown(newPose == Pose.CROUCHING);
+                updateDeathState(newPose == Pose.DYING, initialSpawn);
             } catch (IllegalArgumentException e) {
                 // 不正なポーズ名が送られてきた場合は無視する
             }
         }
+
+        if (!this.ghostDying && data.swingTime() == 1) {
+            //? if >=26.3 {
+            /*this.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, false);
+            *///?} else {
+            this.swing(InteractionHand.MAIN_HAND);
+            //?}
+        }
+
         // スキンパーツの同期
         this.entityData.set(Player.DATA_PLAYER_MODE_CUSTOMISATION, data.skinParts());
 
@@ -173,7 +198,7 @@ public class GhostPlayerEntity extends RemotePlayer {
             this.lastSyncedEquipment = equipment;
         }
 
-        if (data.isUsingItem()) {
+        if (!this.ghostDying && data.isUsingItem()) {
             InteractionHand hand = McDtoConverter.toInteractionHand(data.activeHand());
             // アイテムの使用を開始した、または「使っている手」が切り替わった場合
             if (!this.isUsingItem() || this.getUsedItemHand() != hand) {
@@ -190,6 +215,23 @@ public class GhostPlayerEntity extends RemotePlayer {
             this.setLivingEntityFlag(2, false);
             this.useItem = net.minecraft.world.item.ItemStack.EMPTY;
             this.useItemRemaining = 0;
+        }
+    }
+
+    private void updateDeathState(boolean dying, boolean initialSpawn) {
+        if (dying) {
+            if (!this.ghostDying) {
+                this.ghostDying = true;
+                // 新規スポーン時に既に死亡していた場合は横倒し完了状態とし、
+                // 生存状態からの遷移時は直後の tickDeath() で 1..20 へアニメーションさせる
+                this.deathTime = initialSpawn ? MAX_DEATH_TIME : 0;
+            }
+            this.setHealth(0.0F);
+        } else if (this.ghostDying) {
+            this.ghostDying = false;
+            this.deathTime = 0;
+            this.hurtTime = 0;
+            this.setHealth(this.getMaxHealth());
         }
     }
 
@@ -220,6 +262,15 @@ public class GhostPlayerEntity extends RemotePlayer {
         }
     }
 
+    @Override
+    protected void tickDeath() {
+        // バニラの LivingEntity#tickDeath は 20 tick でエンティティを削除してしまうため、
+        // 横倒し完了（20 tick）で進行を止め、リスポーンまで死亡状態を維持する
+        if (this.deathTime < MAX_DEATH_TIME) {
+            this.deathTime++;
+        }
+    }
+
     // このエンティティはクライアントサイドのみの幻影なので、
     // 物理演算やAIのtick処理は一切行わないようにする
 
@@ -232,7 +283,18 @@ public class GhostPlayerEntity extends RemotePlayer {
     public boolean isCreative() {
         return true; // isCreativeでないと腕や足が揺れないことがある
     }
+
     // --- 当たり判定と物理挙動の無効化 ---
+
+    @Override
+    public boolean isPickable() {
+        return false;
+    }
+
+    @Override
+    public boolean isAttackable() {
+        return false;
+    }
 
     @Override
     public boolean isPushable() {
@@ -240,8 +302,28 @@ public class GhostPlayerEntity extends RemotePlayer {
     }
 
     @Override
+    protected void pushEntities() {
+        // 周囲の Mob やプレイヤーを押し出さない
+    }
+
+    @Override
     protected void doPush(@NotNull Entity entity) {
         // 何もしない
+    }
+
+    @Override
+    public void push(@NotNull Entity entity) {
+        // 他エンティティからの押し出しも無効化する
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
+        return false;
+    }
+
+    @Override
+    public boolean isAffectedByPotions() {
+        return false;
     }
 
     /*? if >=1.20.6 {*/
