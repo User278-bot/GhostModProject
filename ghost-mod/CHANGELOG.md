@@ -1,5 +1,5 @@
 # Changelog
-## v1.7.1 (2026/11/29)
+## v1.7.1-beta1 (2026/11/29)
 ### feat
 - Added TLS (`wss://`) connection support for encrypted communication, including TLS-terminating reverse proxy setups such as Nginx (#126)
 - Redesigned the configuration screen UX:
