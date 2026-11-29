@@ -5,7 +5,7 @@ mod.group = "com.ghost"
 mod.version = "0.1.0"
 
 deps.fabric_loader = "0.19.3"
-loomx.loom_version = "1.17-SNAPSHOT"
+loomx.loom_version = "1.19-SNAPSHOT"
 
 publish.modrinth = "tjsHZPhi"
 publish.curseforge = "1432587"

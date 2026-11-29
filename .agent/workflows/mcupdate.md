@@ -36,25 +36,25 @@ settings.gradle.kts           # StoneCutter versions() 定義
 ```
 
 ### StoneCutterコメント構文
-ソースコード内でバージョン分岐を記述する構文:
+ソースコード内でバージョン分岐を記述する構文（`0.10` 以降は `if` / `elif` / `else` キーワードを明記します）:
 ```java
 // 条件付きコードブロック（行コメント形式）
-/*? >=1.20.6 {*/
+//? if >=1.20.6 {
 // 1.20.6以降で有効なコード
-/*?} else {*/
-/*  1.20.5以前で有効なコード（コメントアウト）
+//?} else {
+/*// 1.20.5以前で有効なコード（コメントアウト）
 *///?}
 
-// 条件付きインポート（単一行）
-/*? >=1.19.3 {*/
+// 条件付きインポート
+//? if >=1.19.3 {
 import net.minecraft.core.registries.BuiltInRegistries;
 //?}
 ```
-その他詳細は[公式サイトのwikiページ](https://stonecutter.kikugie.dev/wiki/)を参照すること。
+その他詳細は[公式サイトのwikiページ](https://stonecutter.kikugie.dev/wiki/v2/)を参照すること。
 
 ### バージョン比較パターン（`build.gradle.kts`で使用）
 ```kotlin
-stonecutter.eval(stonecutter.current.version, ">=1.20.6") // 比較演算子
+sc.current.parsed >= "1.20.6" // 比較演算子（または範囲 sc.current.parsed in "1.20"..<"1.22"）
 ```
 
 ---
@@ -142,9 +142,9 @@ mod.mc_targets=<Modrinth/CurseForgeで対象とするバージョン（スペー
 
 ```java
 // 新しい分岐を追加する例
-/*? >=X.Y.Z {*/
+//? if >=X.Y.Z {
 newApiCall();
-/*?} else {*/
+//?} else {
 /*oldApiCall();
 *///?}
 ```
@@ -171,9 +171,10 @@ stonecutter active "X.Y.Z"  // 開発中のフォーカスバージョンを変�
 
 ```kotlin
 val requiredJava = when {
-    stonecutter.eval(stonecutter.current.version, ">=1.20.6") -> JavaVersion.VERSION_21
-    stonecutter.eval(stonecutter.current.version, ">=1.18") -> JavaVersion.VERSION_17
-    stonecutter.eval(stonecutter.current.version, ">=1.17") -> JavaVersion.VERSION_16
+    sc.current.parsed >= "26.1" -> JavaVersion.VERSION_25
+    sc.current.parsed >= "1.20.5" -> JavaVersion.VERSION_21
+    sc.current.parsed >= "1.18" -> JavaVersion.VERSION_17
+    sc.current.parsed >= "1.17" -> JavaVersion.VERSION_16
     else -> JavaVersion.VERSION_1_8
 }
 ```

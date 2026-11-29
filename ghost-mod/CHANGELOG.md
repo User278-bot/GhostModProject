@@ -1,23 +1,19 @@
 # Changelog
-## v1.7.0 (2026/11/23)
+## v1.7.1-beta1 (2026/11/29)
 ### feat
-- Added support for Minecraft 26.3
-- Unified all network packets (including authentication) into binary Protobuf (`oneof`) with HMAC-SHA256 CHAP authentication and protocol version validation
-- Added asynchronous skin caching (`GhostSkinCache`) to prevent redundant skin fetches when ghosts re-enter view distance (#68)
+- Added TLS (`wss://`) connection support for encrypted communication, including TLS-terminating reverse proxy setups such as Nginx (#126)
+- Redesigned the configuration screen UX:
+  - Unified protocol selection into the Server URL field (`ws://` or `wss://`; defaults to `ws://` when omitted) with real-time input validation
+  - Added live connection status display (`Connected` / `Connecting...` / `Disconnected` with error details) and consolidated connection controls at the top of the screen
+  - Added automatic reconnection when saving modified connection settings while in a singleplayer world
+  - Improved Japanese and English labels, error messages, and tooltips
+- Expanded toast notifications for connection events:
+  - Added cause-specific failure toasts (authentication failure, TLS/certificate error, server unreachable, protocol version mismatch, invalid URL, etc.)
+  - Added a notification toast when unexpectedly disconnected from the server during a session
 
 ### fix
-- Matched sneaking nametag visibility behavior to vanilla Minecraft (#51)
-- Improved ghost synchronization timing and movement interpolation (#93)
-- Fixed arm swing tick calculation on Minecraft 26.3+
-- Made connection/disconnection in the configuration screen asynchronous to prevent UI freezes and unintended reconnections
-- Fixed skin layer changes not syncing immediately after closing the Skin Customization screen
-- Fixed `CustomModelData` model value restoration and improved exception safety for invalid UUIDs and item IDs
-
-### perf
-- Optimized ghost equipment synchronization to update only when equipment changes
-- Skipped unnecessary entity scanning when no ghosts are present and skipped player data conversion while disconnected
+- Omitted server URLs/addresses from toast notifications to prevent accidental exposure during streaming or screen sharing
 
 ## ⚠️ IMPORTANT NOTICE
 
-* **Breaking Change:** This version refreshes the communication protocol and is **not compatible** with older server software (`v1.6.x` or earlier).
-* **Action Required:** Please ensure your server software (**Ghost Mod Server**) is updated to **`v1.7.x`** before installing this update. Mod and Server must share the same `X.Y` version (e.g., `v1.7.x`).
+* **Server Compatibility:** Requires **Ghost Mod Server `v1.7.x`**. Mod and Server must share the same `X.Y` version (not compatible with `v1.6.x` or earlier).
