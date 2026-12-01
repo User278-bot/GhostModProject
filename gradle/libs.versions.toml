@@ -9,7 +9,7 @@ protobuf = "4.35.1"
 # Other Dependencies
 commons-cli = "1.11.0"
 picocli = "4.7.7"
-jline = "4.4.1"
+jline = "4.7.1"
 jetbrains-annotations = "26.0.2"
 
 [libraries]
