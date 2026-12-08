@@ -10,11 +10,13 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Objects;
 
 public class GhostConfig {
     public static final String DEFAULT_SERVER_URI = "ws://localhost";
     public static final int DEFAULT_SERVER_PORT = 8887;
     public static final String DEFAULT_SERVER_PASSWORD = "changeme";
+    public static final boolean DEFAULT_AUTO_CONNECT = true;
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path CONFIG_FILE = FabricLoader.getInstance().getConfigDir().resolve("ghostmod.json");
@@ -23,6 +25,8 @@ public class GhostConfig {
     private String serverUri = DEFAULT_SERVER_URI;
     private int serverPort = DEFAULT_SERVER_PORT;
     private String serverPassword = DEFAULT_SERVER_PASSWORD;
+    // 既存設定ファイル（キー未定義）読み込み時にデフォルト true へフォールバックできるようラッパー型を使用する
+    private Boolean autoConnect = DEFAULT_AUTO_CONNECT;
 
     // --- シングルトンパターンでインスタンスを管理 ---
     private static final GhostConfig INSTANCE = new GhostConfig();
@@ -61,11 +65,19 @@ public class GhostConfig {
         this.serverPassword = serverPassword;
     }
 
+    public boolean isAutoConnect() {
+        return autoConnect != null ? autoConnect : DEFAULT_AUTO_CONNECT;
+    }
+
+    public void setAutoConnect(boolean autoConnect) {
+        this.autoConnect = autoConnect;
+    }
+
     /**
      * 現在の設定値を不変スナップショットとして取得します。
      */
     public ConfigSnapshot toSnapshot() {
-        return new ConfigSnapshot(serverUri, serverPort, serverPassword);
+        return new ConfigSnapshot(serverUri, serverPort, serverPassword, isAutoConnect());
     }
 
     /**
@@ -131,18 +143,32 @@ public class GhostConfig {
         this.serverPassword = config.serverPassword != null
                 ? config.serverPassword
                 : DEFAULT_SERVER_PASSWORD;
+        this.autoConnect = config.autoConnect != null
+                ? config.autoConnect
+                : DEFAULT_AUTO_CONNECT;
     }
 
     /**
      * 設定値を保持する不変のスナップショット。
      * 編集中の設定値を一時的に保持し、接続操作や差分比較に使用します。
      */
-    public record ConfigSnapshot(String serverUri, int serverPort, String serverPassword) {
+    public record ConfigSnapshot(String serverUri, int serverPort, String serverPassword, boolean autoConnect) {
         /**
          * WebSocket 接続用の {@link URI} を構築します。
          */
         public URI toWebSocketUri() {
             return WebSocketUriBuilder.build(serverUri, serverPort);
+        }
+
+        /**
+         * 接続先設定（URL・ポート・パスワード）が一致しているかを返します。
+         * 自動接続の ON/OFF 切替のみでは再接続を発生させないための比較に使用します。
+         */
+        public boolean hasSameConnectionTarget(ConfigSnapshot other) {
+            return other != null
+                    && serverPort == other.serverPort
+                    && Objects.equals(serverUri, other.serverUri)
+                    && Objects.equals(serverPassword, other.serverPassword);
         }
     }
 }

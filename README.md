@@ -132,7 +132,7 @@ java -jar GhostModServer-<version>.jar --help
 ![Minecraft_ 1 19 2 2025_12_07 15_25_20](https://github.com/user-attachments/assets/6b8b27db-694b-4c3d-bd01-b5a3b891d6a7)
 ![Minecraft_ 1 20 1 2025_12_21 8_51_29](https://github.com/user-attachments/assets/00ecd29f-e7f0-49da-a643-8b6072ca7cdf)
 
-5.  シングルプレイのワールドに入ると、**自動的に**サーバーへ接続されます。
+5.  シングルプレイのワールドに入ると、**自動的に**サーバーへ接続されます（設定画面の「ワールド参加時に自動接続」で ON/OFF を切り替え可能です）。
 6.  同じサーバーに接続している他のプレイヤーが、ワールド内にゴーストとして表示されます。
 
 > [!NOTE]
