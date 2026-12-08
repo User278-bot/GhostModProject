@@ -1,6 +1,6 @@
 [versions]
 # Common Libraries
-gson = "2.14.0"
+gson = "2.15.0"
 websocket = "1.6.0"
 slf4j = "2.0.20"
 junit = "6.1.3"
