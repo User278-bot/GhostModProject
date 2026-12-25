@@ -1,6 +1,8 @@
 # Changelog
-## v1.7.1-beta1 (2026/11/29)
+## v1.7.1-beta2 (2026/11/29)
 ### feat
+- Added a setting to toggle automatic server connection upon joining a singleplayer world (#53)
+- Added death state synchronization so ghost players play the vanilla death animation and remain visibly downed until respawn (#70)
 - Added TLS (`wss://`) connection support for encrypted communication, including TLS-terminating reverse proxy setups such as Nginx (#126)
 - Redesigned the configuration screen UX:
   - Unified protocol selection into the Server URL field (`ws://` or `wss://`; defaults to `ws://` when omitted) with real-time input validation
@@ -12,6 +14,7 @@
   - Added a notification toast when unexpectedly disconnected from the server during a session
 
 ### fix
+- Removed ghost player collision and interaction interference (block placement/breaking, projectiles such as arrows/tridents, entity pushing, and F3+B debug hitboxes) (#42)
 - Omitted server URLs/addresses from toast notifications to prevent accidental exposure during streaming or screen sharing
 
 ## ⚠️ IMPORTANT NOTICE

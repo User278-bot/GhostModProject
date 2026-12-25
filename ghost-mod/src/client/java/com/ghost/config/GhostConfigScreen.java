@@ -10,6 +10,7 @@ import com.mojang.logging.LogUtils;
 import me.shedaniel.clothconfig2.api.ConfigBuilder;
 import me.shedaniel.clothconfig2.api.ConfigCategory;
 import me.shedaniel.clothconfig2.api.ConfigEntryBuilder;
+import me.shedaniel.clothconfig2.gui.entries.BooleanListEntry;
 import me.shedaniel.clothconfig2.gui.entries.IntegerListEntry;
 import me.shedaniel.clothconfig2.gui.entries.StringListEntry;
 import me.shedaniel.clothconfig2.gui.entries.TextFieldListEntry;
@@ -47,6 +48,7 @@ public final class GhostConfigScreen {
     private boolean connecting;
     private boolean manuallyDisconnected;
 
+    private BooleanListEntry autoConnectEntry;
     private StringListEntry serverUriEntry;
     private IntegerListEntry serverPortEntry;
     private StringListEntry serverPasswordEntry;
@@ -150,6 +152,17 @@ public final class GhostConfigScreen {
         reconnectButton.setEditable(inSingleplayer && !connecting);
         networkCategory.addEntry(reconnectButton);
 
+        boolean initialAutoConnect = pendingSnapshot != null
+                ? pendingSnapshot.autoConnect()
+                : config.isAutoConnect();
+        autoConnectEntry = entryBuilder.startBooleanToggle(
+                        Component.translatable("option.ghostmod.autoConnect"), initialAutoConnect)
+                .setDefaultValue(GhostConfig.DEFAULT_AUTO_CONNECT)
+                .setTooltip(Component.translatable("tooltip.ghostmod.autoConnect"))
+                .setSaveConsumer(config::setAutoConnect)
+                .build();
+        networkCategory.addEntry(autoConnectEntry);
+
         // --- 3. サーバー設定（URL / ポート / パスワード） ---
         serverUriEntry = entryBuilder.startStrField(
                         Component.translatable("option.ghostmod.serverUri"), config.getServerUri())
@@ -206,7 +219,11 @@ public final class GhostConfigScreen {
         }
 
         GhostConfig.ConfigSnapshot savedSnapshot = config.toSnapshot();
-        boolean configChanged = !savedSnapshot.equals(initialSavedSnapshot);
+        // 自動接続トグルの変更のみでは再接続を発火させず、接続先設定の変更有無のみで判定する
+        boolean connectionConfigChanged = !savedSnapshot.hasSameConnectionTarget(initialSavedSnapshot);
+        if (!connectionConfigChanged && !syncService.isConnected()) {
+            return;
+        }
 
         final URI targetUri;
         try {
@@ -220,8 +237,8 @@ public final class GhostConfigScreen {
         boolean uriDiffersFromActive = syncService.isConnected()
                 && !targetUri.equals(syncService.getConnectedUri());
 
-        // シングルプレイ中に設定が変更された場合（または保存値と現在の接続先が異なる場合）は自動で（再）接続する
-        if (configChanged || uriDiffersFromActive) {
+        // シングルプレイ中に接続先設定が変更された場合（または保存値と現在の接続先が異なる場合）は自動で（再）接続する
+        if (connectionConfigChanged || uriDiffersFromActive) {
             syncService.connectWithResultAsync(targetUri, savedSnapshot.serverPassword(), 3, TimeUnit.SECONDS)
                     .whenComplete((result, error) -> mc.execute(() -> {
                         if (error != null) {
@@ -346,12 +363,14 @@ public final class GhostConfigScreen {
         String uriValue = serverUriEntry.getValue();
         Integer portValue = serverPortEntry.getValue();
         String passwordValue = serverPasswordEntry.getValue();
+        Boolean autoConnectValue = autoConnectEntry.getValue();
 
         String safeUri = uriValue != null ? uriValue.trim() : config.getServerUri();
         int safePort = (portValue != null && portValue >= 1 && portValue <= 65535) ? portValue : config.getServerPort();
         String safePassword = passwordValue != null ? passwordValue : config.getServerPassword();
+        boolean safeAutoConnect = autoConnectValue != null ? autoConnectValue : config.isAutoConnect();
 
-        return new GhostConfig.ConfigSnapshot(safeUri, safePort, safePassword);
+        return new GhostConfig.ConfigSnapshot(safeUri, safePort, safePassword, safeAutoConnect);
     }
 
     @Nullable

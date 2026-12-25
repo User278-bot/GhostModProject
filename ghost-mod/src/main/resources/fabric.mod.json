@@ -23,7 +23,12 @@
       "com.ghost.config.ModMenuIntegration"
     ]
   },
-  "mixins": [],
+  "mixins": [
+    {
+      "config": "ghostmod.client.mixins.json",
+      "environment": "client"
+    }
+  ],
   "depends": {
     "fabricloader": ">=0.17.0",
     "minecraft": "${minecraft}",

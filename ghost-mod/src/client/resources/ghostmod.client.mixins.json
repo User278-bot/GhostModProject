@@ -1,0 +1,11 @@
+{
+  "required": true,
+  "package": "com.ghost.mixin.client",
+  "compatibilityLevel": "${java}",
+  "client": [
+    "GhostHitboxMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

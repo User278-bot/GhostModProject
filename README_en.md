@@ -132,7 +132,7 @@ When exposing the server over the internet or running at scale, we recommend ter
 ![Minecraft_ 1 19 2 2025_12_07 15_25_20](https://github.com/user-attachments/assets/6b8b27db-694b-4c3d-bd01-b5a3b891d6a7)
 ![Minecraft_ 1 20 1 2025_12_21 8_51_29](https://github.com/user-attachments/assets/00ecd29f-e7f0-49da-a643-8b6072ca7cdf)
 
-5.  Enter a single-player world, and you will **automatically** connect to the server.
+5.  Enter a single-player world, and you will **automatically** connect to the server (this can be toggled on or off via **Auto-Connect on World Join** in the settings screen).
 6.  Other players connected to the same server will appear as ghosts in your world.
 
 > [!NOTE]

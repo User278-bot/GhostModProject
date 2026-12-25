@@ -47,8 +47,12 @@ public class ClientEventHandler {
     public void registerEvents() {
         ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
             if (client.isLocalServer()) {
-                LogUtils.getLogger().info("Joined a single player world. Auto-connecting to GhostServer...");
                 GhostConfig config = GhostConfig.getInstance();
+                if (!config.isAutoConnect()) {
+                    LogUtils.getLogger().info("Joined a single player world. Auto-connect is disabled in config.");
+                    return;
+                }
+                LogUtils.getLogger().info("Joined a single player world. Auto-connecting to GhostServer...");
                 final URI serverUri;
                 try {
                     serverUri = config.toWebSocketUri();

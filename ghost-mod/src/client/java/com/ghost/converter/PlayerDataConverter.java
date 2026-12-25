@@ -4,6 +4,7 @@ import com.ghost.api.dto.EquipmentDto;
 import com.ghost.api.dto.PlayerData;
 import com.ghost.api.dto.Vec2Dto;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.PlayerModelPart;
 
@@ -30,6 +31,9 @@ public final class PlayerDataConverter {
                 fromMc(player.getItemBySlot(EquipmentSlot.LEGS)),
                 fromMc(player.getItemBySlot(EquipmentSlot.FEET)));
 
+        // クライアント側の LocalPlayer は死亡しても getPose() が DYING にならないことがあるため明示判定する
+        boolean isDying = player.isDeadOrDying() || player.deathTime > 0;
+        String poseName = isDying ? Pose.DYING.name() : player.getPose().toString();
 
         //? if >=26.3 {
         /*// 26.3 では経過 tick が SwingState に隠蔽されたため、進行度と総継続時間から復元する
@@ -47,7 +51,7 @@ public final class PlayerDataConverter {
                 new Vec2Dto(player.getXRot(), player.getYHeadRot()),
                 player.getStringUUID(),
                 player.getName().getString(),
-                player.getPose().toString(),
+                poseName,
                 //? if >=1.21.11 {
                 /*player.level().dimension().identifier().toString(),
                  *///?} elif >=1.20.1 {
@@ -57,9 +61,9 @@ public final class PlayerDataConverter {
                 //?}
                 skinParts,
                 fromMc(player.getMainArm()),
-                swing_tick,
+                isDying ? 0 : swing_tick,
                 equipment,
-                player.isUsingItem(),
+                !isDying && player.isUsingItem(),
                 fromMc(player.getUsedItemHand()));
     }
 }
