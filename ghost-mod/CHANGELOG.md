@@ -1,5 +1,5 @@
 # Changelog
-## v1.7.1-beta2 (2026/11/29)
+## v1.7.1 (2027/01/01)
 ### feat
 - Added a setting to toggle automatic server connection upon joining a singleplayer world (#53)
 - Added death state synchronization so ghost players play the vanilla death animation and remain visibly downed until respawn (#70)
